@@ -29,3 +29,10 @@ h2{margin:0;font-size:22px;letter-spacing:-.04em}.tiny-tag{border:1px solid var(
 .motion-button{background:#211a37;border:1px solid var(--line);color:#d8d3eb;min-height:42px}
 .motion-button.active{background:#c8c4e7;color:#151027;border-color:#c8c4e7}
 .turn-tile{margin-top:0}
+
+.custom-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.custom-field{display:flex;flex-direction:column;gap:7px;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:9px;padding:10px}
+.custom-field span{font-size:8px;letter-spacing:.15em;color:var(--muted);font-weight:800}
+.custom-field select{width:100%;min-height:38px;background:#29243f;color:#f3f1fa;border:1px solid rgba(174,173,220,.22);border-radius:7px;padding:0 8px;font-size:11px}
+.custom-field-wide{grid-column:1/-1}
+.avatar-reset{width:100%;margin-top:10px;min-height:42px}
