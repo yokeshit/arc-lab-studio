@@ -29,6 +29,17 @@
       <button id="recordButton" class="record-button"><span class="record-dot"></span> Record 10-second scene</button>
       <p class="hint" id="recordHint">Recording uses your browser's supported video format. Keep this tab open while recording.</p>
     </section>
+    <section class="control-panel character-panel">
+      <div class="section-heading"><div><p class="eyebrow">CHARACTER STAGE / 002</p><h2>Performance</h2></div><span class="tiny-tag">ANIMATION</span></div>
+      <p class="panel-copy">Choose how the character moves inside the scene.</p>
+      <div class="motion-grid" role="group" aria-label="Character motion">
+        <button class="motion-button active" data-motion="idle">Idle</button>
+        <button class="motion-button" data-motion="walk">Walk</button>
+        <button class="motion-button" data-motion="run">Run</button>
+      </div>
+      <label class="control-tile turn-tile"><span>CHARACTER TURN</span><input id="turnControl" type="range" min="-180" max="180" value="0" /><small id="turnValue">0°</small></label>
+      <p class="hint" id="motionHint">Idle: subtle breathing and a calm stance.</p>
+    </section>
     <footer><span>ARC LAB / STORY ENGINE</span><span>MADE FOR SMALL SCREENS</span></footer>
   </main>
   <script type="module" src="./main.js"></script>
