@@ -13,7 +13,7 @@ const pushControl=document.getElementById("pushControl");
 const fogControl=document.getElementById("fogControl");
 const turnControl=document.getElementById("turnControl");
 
-let scene,camera,renderer,hero,headPivot,armPivots=[],legPivots=[];
+let scene,camera,renderer,hero,headPivot,armPivots=[],legPivots=[],avatarMaterials={},faceParts={};
 let running=true,elapsed=0,motion="idle",recorder=null,recordTimer=null;
 const clock=new THREE.Clock();
 
@@ -61,6 +61,7 @@ function buildHero(){
  const eye=material("#100e12");
  const white=material("#fffaf2");
  const strings=material("#dedde2");
+ avatarMaterials={skin,hoodie,hair,hairHi,pants,shoe};
 
  headPivot=new THREE.Group();
  headPivot.position.set(0,2.02,0);
@@ -85,12 +86,13 @@ function buildHero(){
   tuft.rotation.x=-.22;
   headPivot.add(tuft);
  });
- orb(headPivot,[-.2,.43,.421],[.065,.105,.035],eye);
- orb(headPivot,[.2,.43,.421],[.065,.105,.035],eye);
+ faceParts.leftEye=orb(headPivot,[-.2,.43,.421],[.065,.105,.035],eye);
+ faceParts.rightEye=orb(headPivot,[.2,.43,.421],[.065,.105,.035],eye);
  orb(headPivot,[-.215,.47,.45],[.018,.025,.012],white);
  orb(headPivot,[.185,.47,.45],[.018,.025,.012],white);
- orb(headPivot,[0,.19,.43],[.19,.105,.035],eye);
- softBox(headPivot,[.24,.045,.018],[0,.245,.455],white,.018);
+ faceParts.mouth=orb(headPivot,[0,.19,.43],[.19,.105,.035],eye);
+ faceParts.teeth=softBox(headPivot,[.24,.045,.018],[0,.245,.455],white,.018);
+ faceParts.mouth.material=eye;
 
  softBox(hero,[1.08,1.08,.58],[0,1.39,0],hoodie,.11);
  softBox(hero,[.66,.48,.22],[0,1.95,-.25],hoodieEdge,.12);
@@ -123,6 +125,34 @@ function buildHero(){
   legPivots.push(leg);
  }
  scene.add(hero);
+}
+
+
+function applyExpression(value){
+ if(!faceParts.mouth)return;
+ const mouth=faceParts.mouth;
+ faceParts.teeth.visible=value==="happy";
+ if(value==="happy"){mouth.position.y=.19;mouth.scale.set(.19,.105,.035);faceParts.teeth.position.y=.245}
+ if(value==="neutral"){mouth.position.y=.2;mouth.scale.set(.13,.025,.025);faceParts.teeth.visible=false}
+ if(value==="surprised"){mouth.position.y=.19;mouth.scale.set(.09,.14,.04);faceParts.teeth.visible=false}
+ if(value==="angry"){mouth.position.y=.18;mouth.scale.set(.15,.035,.03);faceParts.teeth.visible=false}
+}
+function applyAvatarCustomization(){
+ if(!avatarMaterials.skin)return;
+ avatarMaterials.skin.color.set(document.getElementById("skinSelect").value);
+ avatarMaterials.hair.color.set(document.getElementById("hairSelect").value);
+ avatarMaterials.hairHi.color.set(document.getElementById("hairSelect").value);
+ avatarMaterials.hoodie.color.set(document.getElementById("hoodieSelect").value);
+ avatarMaterials.pants.color.set(document.getElementById("pantsSelect").value);
+ applyExpression(document.getElementById("expressionSelect").value);
+}
+function resetAvatarCustomization(){
+ document.getElementById("skinSelect").value="#efbd91";
+ document.getElementById("hairSelect").value="#211a1a";
+ document.getElementById("hoodieSelect").value="#171820";
+ document.getElementById("pantsSelect").value="#242631";
+ document.getElementById("expressionSelect").value="happy";
+ applyAvatarCustomization();
 }
 
 function addWorld(){
@@ -237,6 +267,8 @@ resetButton.addEventListener("click",()=>{
 pushControl.addEventListener("input",updateControls);
 fogControl.addEventListener("input",updateControls);
 turnControl.addEventListener("input",updateControls);
+["skinSelect","hairSelect","hoodieSelect","pantsSelect","expressionSelect"].forEach(id=>document.getElementById(id).addEventListener("change",applyAvatarCustomization));
+document.getElementById("avatarReset").addEventListener("click",resetAvatarCustomization);
 document.querySelectorAll("[data-motion]").forEach(button=>{
  button.addEventListener("click",()=>{
   motion=button.dataset.motion;
