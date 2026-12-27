@@ -24,3 +24,8 @@ h2{margin:0;font-size:22px;letter-spacing:-.04em}.tiny-tag{border:1px solid var(
 .record-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d36c67;margin-right:8px;box-shadow:0 0 8px rgba(211,108,103,.6)}
 .hint{margin:9px 2px 0;color:#77728c;font-size:10px;line-height:1.45}footer{padding:20px 2px 4px;font-size:8px}
 @media(min-width:600px){.app-shell{padding-top:28px}.intro{padding-top:52px}.scene-host{height:390px}}
+.panel-copy{margin:-5px 0 12px;color:#a19bb7;font-size:11px;line-height:1.5}
+.motion-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.motion-button{background:#211a37;border:1px solid var(--line);color:#d8d3eb;min-height:42px}
+.motion-button.active{background:#c8c4e7;color:#151027;border-color:#c8c4e7}
+.turn-tile{margin-top:0}
