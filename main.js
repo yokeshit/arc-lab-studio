@@ -139,11 +139,16 @@ function applyExpression(value){
 }
 function applyAvatarCustomization(){
  if(!avatarMaterials.skin)return;
- avatarMaterials.skin.color.set(document.getElementById("skinSelect").value);
- avatarMaterials.hair.color.set(document.getElementById("hairSelect").value);
- avatarMaterials.hairHi.color.set(document.getElementById("hairSelect").value);
- avatarMaterials.hoodie.color.set(document.getElementById("hoodieSelect").value);
- avatarMaterials.pants.color.set(document.getElementById("pantsSelect").value);
+ const skinColor=document.getElementById("skinSelect").value;
+ const hairColor=document.getElementById("hairSelect").value;
+ const hoodieColor=document.getElementById("hoodieSelect").value;
+ const pantsColor=document.getElementById("pantsSelect").value;
+ avatarMaterials.skin.color.set(skinColor);
+ avatarMaterials.hair.color.set(hairColor);
+ avatarMaterials.hairHi.color.set(hairColor);
+ avatarMaterials.hoodie.color.set(hoodieColor);
+ avatarMaterials.pants.color.set(pantsColor);
+ Object.values(avatarMaterials).forEach(material=>{if(material){material.needsUpdate=true}});
  applyExpression(document.getElementById("expressionSelect").value);
 }
 function resetAvatarCustomization(){
@@ -236,6 +241,7 @@ function init(){
   host.insertBefore(renderer.domElement,loadingLabel);
   addWorld();
   buildHero();
+  applyAvatarCustomization();
   resize();
   updateControls();
   loadingLabel.style.display="none";
@@ -267,7 +273,11 @@ resetButton.addEventListener("click",()=>{
 pushControl.addEventListener("input",updateControls);
 fogControl.addEventListener("input",updateControls);
 turnControl.addEventListener("input",updateControls);
-["skinSelect","hairSelect","hoodieSelect","pantsSelect","expressionSelect"].forEach(id=>document.getElementById(id).addEventListener("change",applyAvatarCustomization));
+["skinSelect","hairSelect","hoodieSelect","pantsSelect","expressionSelect"].forEach(id=>{
+ const control=document.getElementById(id);
+ control.addEventListener("input",applyAvatarCustomization);
+ control.addEventListener("change",applyAvatarCustomization);
+});
 document.getElementById("avatarReset").addEventListener("click",resetAvatarCustomization);
 document.querySelectorAll("[data-motion]").forEach(button=>{
  button.addEventListener("click",()=>{
