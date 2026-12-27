@@ -146,7 +146,7 @@ function cloneCharacter(source,name){
   const copy=original=>{if(!map.has(original.uuid))map.set(original.uuid,original.clone());return map.get(original.uuid)};
   object.material=Array.isArray(object.material)?object.material.map(copy):copy(object.material);
  });
- const item=getCharacterParts(group,map);item.id=nextCharacterId++;item.name=name;group.name="arcCharacter-"+item.id;scene.add(group);return item;
+ const item=getCharacterParts(group,map);item.id=nextCharacterId++;item.name=name;item.expression=source.expression||"happy";group.name="arcCharacter-"+item.id;scene.add(group);return item;
 }
 function renderCharacterManager(){
  const list=document.getElementById("characterList");if(!list)return;list.innerHTML="";
@@ -160,7 +160,7 @@ function renderCharacterManager(){
 }
 function registerFirstCharacter(){
  const map=new Map();Object.values(avatarMaterials).forEach(mat=>map.set(mat.uuid,mat));
- const item=getCharacterParts(hero,map);item.id=nextCharacterId++;item.name="Character 1";characters.push(item);activeCharacter=item;renderCharacterManager();
+ const item=getCharacterParts(hero,map);item.id=nextCharacterId++;item.name="Character 1";item.expression="happy";characters.push(item);activeCharacter=item;renderCharacterManager();
 }
 function layoutCharacters(){
  const gap=1.15,start=-(characters.length-1)*gap/2;characters.forEach((item,index)=>item.group.position.x=start+index*gap);
