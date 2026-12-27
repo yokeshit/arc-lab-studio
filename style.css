@@ -56,3 +56,12 @@ h2{margin:0;font-size:22px;letter-spacing:-.04em}.tiny-tag{border:1px solid var(
   .scene-host{height:clamp(145px,39vw,205px);min-height:145px}
   .timeline-readout{height:27px;padding:0 11px;font-size:7px}
 }
+
+
+/* Stage 4.2: destination-based character movement */
+.movement-editor{margin-top:14px;padding:12px;border:1px solid rgba(174,173,220,.2);border-radius:11px;background:rgba(115,103,168,.07)}
+.movement-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;color:#c8c4e7;font-size:9px;font-weight:800;letter-spacing:.14em}
+.movement-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.movement-grid input[type=range]{width:100%;accent-color:#b9afe9}
+.movement-buttons{margin-top:9px}
+.movement-status{margin:10px 2px 0;color:#a7c8b0;font-size:8px;letter-spacing:.13em;font-weight:800}
