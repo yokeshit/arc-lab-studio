@@ -184,7 +184,7 @@ function selectCharacter(id){
  document.getElementById("characterZValue").textContent=Number(item.group.position.z).toFixed(1);
  ["skin","hair","hoodie","pants"].forEach(key=>{document.getElementById(key+"Select").value="#"+avatarMaterials[key].color.getHexString()});
  document.getElementById("expressionSelect").value=item.expression||"happy";
- renderCharacterManager();
+ renderCharacterManager();renderTimeline(item);
 }
 function addCharacter(){
  if(characters.length>=4){document.getElementById("characterManagerHint").textContent="Maximum 4 characters for smooth mobile performance.";return}
@@ -292,7 +292,7 @@ function animate(){
    const eased=p*p*(3-2*p);
    item.group.position.x=THREE.MathUtils.lerp(move.fromX,move.toX,eased);
    item.group.position.z=THREE.MathUtils.lerp(move.fromZ,move.toZ,eased);
-   if(p>=1){item.group.position.x=move.toX;item.group.position.z=move.toZ;item.movement=null;item.motion="idle";if(item===activeCharacter)document.getElementById("movementStatus").textContent="ARRIVED · IDLE";}
+   if(p>=1){item.group.position.x=move.toX;item.group.position.z=move.toZ;item.movement=null;item.motion="idle";if(item.timelinePlaying){startNextTimelineStep(item)}else if(item===activeCharacter){document.getElementById("movementStatus").textContent="ARRIVED · IDLE";renderCharacterManager()}}
   }
   const currentMotion=item.movement?"walk":(item.motion||"idle");
   const speed=currentMotion==="run"?10:currentMotion==="walk"?5:1.7;
@@ -381,8 +381,51 @@ function startCharacterMove(){
  renderCharacterManager();
 }
 function stopCharacterMove(){if(!activeCharacter)return;activeCharacter.movement=null;activeCharacter.motion="idle";document.getElementById("movementStatus").textContent="MOVEMENT STOPPED";renderCharacterManager();}
+function renderTimeline(item=activeCharacter){
+ const steps=document.getElementById("timelineSteps");if(!steps||!item)return;
+ const queue=item.timeline||[];
+ document.getElementById("timelineCount").textContent=queue.length+" STEPS";
+ steps.innerHTML="";
+ if(!queue.length){const empty=document.createElement("p");empty.className="timeline-empty";empty.textContent="No movement steps yet.";steps.append(empty);return}
+ queue.forEach((step,index)=>{const row=document.createElement("div");row.className="timeline-step";const label=document.createElement("span");label.textContent=(index+1)+". Move to X "+step.x.toFixed(1)+" · Z "+step.z.toFixed(1);const duration=document.createElement("small");duration.textContent=step.duration+" sec";row.append(label,duration);steps.append(row)});
+}
+function addTimelineStep(){
+ if(!activeCharacter)return;
+ const item=activeCharacter;item.timeline=item.timeline||[];
+ item.timeline.push({x:Number(moveTargetX.value),z:Number(moveTargetZ.value),duration:Number(moveDuration.value)});
+ renderTimeline(item);
+ document.getElementById("movementStatus").textContent="STEP ADDED · "+item.timeline.length+" TOTAL";
+}
+function startNextTimelineStep(item){
+ if(!item.timelinePlaying)return;
+ if(item.timelineIndex>=item.timeline.length){
+  item.timelinePlaying=false;item.motion="idle";
+  if(item===activeCharacter){document.getElementById("movementStatus").textContent="TIMELINE COMPLETE";renderTimeline(item);renderCharacterManager()}
+  return;
+ }
+ const step=item.timeline[item.timelineIndex++];
+ const fromX=item.group.position.x,fromZ=item.group.position.z;
+ const distance=Math.hypot(step.x-fromX,step.z-fromZ);
+ if(distance<.05){startNextTimelineStep(item);return}
+ item.group.rotation.y=Math.atan2(step.x-fromX,step.z-fromZ);
+ item.movement={fromX,fromZ,toX:step.x,toZ:step.z,duration:step.duration,progress:0};
+ item.motion="walk";
+ if(item===activeCharacter)document.getElementById("movementStatus").textContent="TIMELINE · STEP "+item.timelineIndex+"/"+item.timeline.length;
+}
+function playCharacterTimeline(){
+ if(!activeCharacter||!activeCharacter.timeline||!activeCharacter.timeline.length){document.getElementById("movementStatus").textContent="ADD A STEP FIRST";return}
+ const item=activeCharacter;item.movement=null;item.timelinePlaying=true;item.timelineIndex=0;running=true;playButton.textContent="Ⅱ  Pause scene";startNextTimelineStep(item);
+}
+function clearCharacterTimeline(){
+ if(!activeCharacter)return;
+ activeCharacter.timeline=[];activeCharacter.timelinePlaying=false;activeCharacter.timelineIndex=0;activeCharacter.movement=null;activeCharacter.motion="idle";renderTimeline(activeCharacter);document.getElementById("movementStatus").textContent="TIMELINE CLEARED";
+}
+
 moveButton.addEventListener("click",startCharacterMove);
 stopMoveButton.addEventListener("click",stopCharacterMove);
+document.getElementById("addTimelineStep").addEventListener("click",addTimelineStep);
+document.getElementById("playTimeline").addEventListener("click",playCharacterTimeline);
+document.getElementById("clearTimeline").addEventListener("click",clearCharacterTimeline);
 moveTargetX.addEventListener("input",()=>document.getElementById("targetXValue").textContent=Number(moveTargetX.value).toFixed(1));
 moveTargetZ.addEventListener("input",()=>document.getElementById("targetZValue").textContent=Number(moveTargetZ.value).toFixed(1));
 moveDuration.addEventListener("input",()=>document.getElementById("durationValue").textContent=moveDuration.value+" sec");
