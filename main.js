@@ -353,6 +353,7 @@ document.getElementById("characterZ").addEventListener("input",event=>{if(!activ
 document.querySelectorAll("[data-motion]").forEach(button=>{
  button.addEventListener("click",()=>{
   motion=button.dataset.motion;
+  if(activeCharacter){activeCharacter.motion=motion;renderCharacterManager()}
   document.querySelectorAll("[data-motion]").forEach(item=>item.classList.toggle("active",item===button));
   document.getElementById("motionHint").textContent=motion==="idle"?"Idle: subtle breathing and a calm stance.":motion==="walk"?"Walk: steady steps with natural arm swing.":"Run: faster strides and stronger body movement.";
  });
