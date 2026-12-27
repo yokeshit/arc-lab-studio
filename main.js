@@ -14,7 +14,7 @@ const fogControl=document.getElementById("fogControl");
 const turnControl=document.getElementById("turnControl");
 
 let scene,camera,renderer,hero,headPivot,armPivots=[],legPivots=[],avatarMaterials={},faceParts={};
-let running=true,elapsed=0,motion="idle",recorder=null,recordTimer=null;
+let running=true,elapsed=0,motion="idle",recorder=null,recordTimer=null,recording=false;
 const clock=new THREE.Clock();
 
 function material(color,roughness=.82,metalness=0){
