@@ -12,6 +12,11 @@ const recordHint=document.getElementById("recordHint");
 const pushControl=document.getElementById("pushControl");
 const fogControl=document.getElementById("fogControl");
 const turnControl=document.getElementById("turnControl");
+const moveTargetX=document.getElementById("moveTargetX");
+const moveTargetZ=document.getElementById("moveTargetZ");
+const moveDuration=document.getElementById("moveDuration");
+const moveButton=document.getElementById("moveButton");
+const stopMoveButton=document.getElementById("stopMoveButton");
 
 let scene,camera,renderer,hero,headPivot,armPivots=[],legPivots=[],avatarMaterials={},faceParts={};
 let characters=[],activeCharacter=null,nextCharacterId=1;
@@ -280,12 +285,21 @@ function animate(){
  if(running)elapsed+=delta;
  const t=elapsed;
  characters.forEach((item,index)=>{
-  const currentMotion=item.motion||"idle";
+  if(item.movement&&running){
+   const move=item.movement;
+   move.progress=Math.min(1,move.progress+delta/move.duration);
+   const p=move.progress;
+   const eased=p*p*(3-2*p);
+   item.group.position.x=THREE.MathUtils.lerp(move.fromX,move.toX,eased);
+   item.group.position.z=THREE.MathUtils.lerp(move.fromZ,move.toZ,eased);
+   if(p>=1){item.group.position.x=move.toX;item.group.position.z=move.toZ;item.movement=null;item.motion="idle";if(item===activeCharacter)document.getElementById("movementStatus").textContent="ARRIVED · IDLE";}
+  }
+  const currentMotion=item.movement?"walk":(item.motion||"idle");
   const speed=currentMotion==="run"?10:currentMotion==="walk"?5:1.7;
   const amount=currentMotion==="run"?.62:currentMotion==="walk"?.34:.018;
   const swing=Math.sin(t*speed+index*.35)*amount;
   item.group.position.y=currentMotion==="idle"?Math.sin(t*1.7+index*.3)*.025:Math.abs(Math.sin(t*speed*2+index*.3))*(currentMotion==="run"?.09:.035);
-  if(item===activeCharacter)item.group.rotation.y=Number(turnControl.value)*Math.PI/180;
+  if(item===activeCharacter&&!item.movement)item.group.rotation.y=Number(turnControl.value)*Math.PI/180;
   item.arms[0].rotation.x=swing;item.arms[1].rotation.x=-swing;
   item.legs[0].rotation.x=-swing*.8;item.legs[1].rotation.x=swing*.8;
   item.head.rotation.y=Math.sin(t*.8+index*.2)*.025;
@@ -350,6 +364,23 @@ document.getElementById("addCharacterButton").addEventListener("click",addCharac
 document.getElementById("characterNameInput").addEventListener("change",event=>{if(!activeCharacter)return;const name=event.target.value.trim();if(!name){event.target.value=activeCharacter.name;return}activeCharacter.name=name;renderCharacterManager()});
 document.getElementById("characterX").addEventListener("input",event=>{if(!activeCharacter)return;activeCharacter.group.position.x=Number(event.target.value);document.getElementById("characterXValue").textContent=Number(event.target.value).toFixed(1)});
 document.getElementById("characterZ").addEventListener("input",event=>{if(!activeCharacter)return;activeCharacter.group.position.z=Number(event.target.value);document.getElementById("characterZValue").textContent=Number(event.target.value).toFixed(1)});
+function startCharacterMove(){
+ if(!activeCharacter)return;
+ const item=activeCharacter;
+ const fromX=item.group.position.x,fromZ=item.group.position.z;
+ const toX=Number(moveTargetX.value),toZ=Number(moveTargetZ.value);
+ const distance=Math.hypot(toX-fromX,toZ-fromZ);
+ if(distance<.05){document.getElementById("movementStatus").textContent="ALREADY AT DESTINATION";return;}
+ item.movement={fromX,fromZ,toX,toZ,duration:Number(moveDuration.value),progress:0};
+ item.motion="walk";
+ item.group.rotation.y=Math.atan2(toX-fromX,toZ-fromZ);
+ document.getElementById("movementStatus").textContent="WALKING TO DESTINATION";
+ document.getElementById("characterManagerHint").textContent=item.name+" is moving to the selected destination.";
+ renderCharacterManager();
+}
+function stopCharacterMove(){if(!activeCharacter)return;activeCharacter.movement=null;activeCharacter.motion="idle";document.getElementById("movementStatus").textContent="MOVEMENT STOPPED";renderCharacterManager();}
+moveButton.addEventListener("click",startCharacterMove);
+stopMoveButton.addEventListener("click",stopCharacterMove);
 document.querySelectorAll("[data-motion]").forEach(button=>{
  button.addEventListener("click",()=>{
   motion=button.dataset.motion;
