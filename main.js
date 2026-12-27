@@ -43,7 +43,7 @@ function buildHero(){
  softBox(hero,[.105,.105,.045],[.31,1.58,.33],hoodie,.015);
  rod(hero,[-.12,1.83,.31],[-.12,1.43,.32],.018,stringMat);
  rod(hero,[.08,1.83,.31],[.08,1.43,.32],.018,stringMat);
- softBox(hero,[-.0+0.045,.09,.045],[-.12,1.4,.32],stringMat,.015);
+ softBox(hero,[.045,.09,.045],[-.12,1.4,.32],stringMat,.015);
  softBox(hero,[.045,.09,.045],[.08,1.4,.32],stringMat,.015);
  // Separate block arms with hoodie sleeves and skin hands
  armPivots=[];legPivots=[];
@@ -57,8 +57,8 @@ function buildHero(){
    // subtle stitched cargo pocket
    softBox(leg,[.29,.25,.025],[0,-.42,.277],hoodieEdge,.025);
    softBox(leg,[.31,.045,.03],[0,-.29,.295],hoodieEdge,.018);
-   softBox(leg,[.5,.19,.67],[0,-.91,.08],shoe,.065);
-   softBox(leg,[.51,.07,.68],[0,-1.015,.08],sole,.025);
+   softBox(leg,[.5,.19,.67],[0,-.76,.08],shoe,.065);
+   softBox(leg,[.51,.07,.68],[0,-.86,.08],sole,.025);
    legPivots.push(leg);
  }
  scene.add(hero);
