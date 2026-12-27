@@ -381,6 +381,9 @@ function startCharacterMove(){
 function stopCharacterMove(){if(!activeCharacter)return;activeCharacter.movement=null;activeCharacter.motion="idle";document.getElementById("movementStatus").textContent="MOVEMENT STOPPED";renderCharacterManager();}
 moveButton.addEventListener("click",startCharacterMove);
 stopMoveButton.addEventListener("click",stopCharacterMove);
+moveTargetX.addEventListener("input",()=>document.getElementById("targetXValue").textContent=Number(moveTargetX.value).toFixed(1));
+moveTargetZ.addEventListener("input",()=>document.getElementById("targetZValue").textContent=Number(moveTargetZ.value).toFixed(1));
+moveDuration.addEventListener("input",()=>document.getElementById("durationValue").textContent=moveDuration.value+" sec");
 document.querySelectorAll("[data-motion]").forEach(button=>{
  button.addEventListener("click",()=>{
   motion=button.dataset.motion;
