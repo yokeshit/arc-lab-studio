@@ -2,15 +2,21 @@ import * as THREE from "three";
 const host=document.getElementById("sceneHost"),loadingLabel=document.getElementById("loadingLabel"),statusLabel=document.getElementById("sceneStatus"),timeReadout=document.getElementById("timeReadout");
 const playButton=document.getElementById("playButton"),resetButton=document.getElementById("resetButton"),recordButton=document.getElementById("recordButton"),recordHint=document.getElementById("recordHint");
 const pushControl=document.getElementById("pushControl"),fogControl=document.getElementById("fogControl");
-let scene,camera,renderer,hero,running=true,elapsed=0,recording=false,recorder=null,recordTimer=null;const clock=new THREE.Clock();
+let scene,camera,renderer,hero,headPivot,armPivots=[],legPivots=[],running=true,elapsed=0,recording=false,recorder=null,recordTimer=null,motion="idle";const clock=new THREE.Clock();
 function mat(color,roughness=.85,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 function box(parent,size,pos,m){const o=new THREE.Mesh(new THREE.BoxGeometry(...size),m);o.position.set(...pos);o.castShadow=true;parent.add(o);return o}
 function buildHero(){
  hero=new THREE.Group();const dark=mat("#17142b"),coat=mat("#29234a"),skin=mat("#b8a18f"),silver=mat("#aeb8d4",.38,.2);
- box(hero,[.72,.92,.42],[0,1.18,0],coat);box(hero,[.5,.52,.46],[0,1.93,0],skin);box(hero,[.55,.17,.5],[0,2.22,0],dark);
- box(hero,[.17,.12,.06],[-.12,1.98,.24],silver);box(hero,[.17,.12,.06],[.12,1.98,.24],silver);
- const a=box(hero,[.2,.78,.22],[-.48,1.23,0],coat),b=box(hero,[.2,.78,.22],[.48,1.23,0],coat);
- box(hero,[.25,.78,.28],[-.2,.39,0],dark);box(hero,[.25,.78,.28],[.2,.39,0],dark);hero.userData.arms=[a,b];scene.add(hero);
+ box(hero,[.72,.92,.42],[0,1.18,0],coat);
+ headPivot=new THREE.Group();headPivot.position.set(0,1.68,0);hero.add(headPivot);
+ box(headPivot,[.5,.52,.46],[0,.25,0],skin);box(headPivot,[.55,.17,.5],[0,.54,0],dark);
+ box(headPivot,[.17,.12,.06],[-.12,.30,.24],silver);box(headPivot,[.17,.12,.06],[.12,.30,.24],silver);
+ armPivots=[];legPivots=[];
+ for(const side of [-1,1]){
+   const arm=new THREE.Group();arm.position.set(side*.43,1.55,0);hero.add(arm);box(arm,[.2,.78,.22],[0,-.38,0],coat);armPivots.push(arm);
+   const leg=new THREE.Group();leg.position.set(side*.2,.78,0);hero.add(leg);box(leg,[.25,.78,.28],[0,-.39,0],dark);legPivots.push(leg);
+ }
+ scene.add(hero);
 }
 function resize(){if(!renderer||!camera)return;const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 function init(){
@@ -27,7 +33,16 @@ function init(){
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(running)elapsed+=dt;const t=elapsed,push=Number(pushControl.value)/100;
  camera.position.z=10.5-push*2.3-Math.min(t/24,1)*.4;camera.position.y=3.08+Math.sin(t*.65)*.035;camera.lookAt(0,1.2,0);
- if(hero){hero.position.y=Math.sin(t*1.7)*.035;hero.rotation.y=Math.sin(t*.32)*.035;hero.userData.arms[0].rotation.z=Math.sin(t*1.4)*.025;hero.userData.arms[1].rotation.z=-Math.sin(t*1.4)*.025}
+ if(hero){
+   const speed=motion==="run"?10:motion==="walk"?5:1.7;
+   const amount=motion==="run"?.72:motion==="walk"?.38:.025;
+   const swing=Math.sin(t*speed)*amount;
+   hero.position.y=motion==="idle"?Math.sin(t*1.7)*.035:Math.abs(Math.sin(t*speed*2))*(motion==="run"?.11:.045);
+   hero.rotation.y=Number(document.getElementById("turnControl").value)*Math.PI/180+Math.sin(t*.32)*.025;
+   armPivots[0].rotation.x=swing;armPivots[1].rotation.x=-swing;
+   legPivots[0].rotation.x=-swing*.85;legPivots[1].rotation.x=swing*.85;
+   headPivot.rotation.y=Math.sin(t*.8)*.035;
+ }
  scene.fog.density=.018+(Number(fogControl.value)/100)*.055;renderer.render(scene,camera);
  timeReadout.textContent="00:"+String(Math.floor(elapsed)%60).padStart(2,"0");
 }
@@ -44,5 +59,10 @@ recordButton.addEventListener("click",()=>{
  recorder.start();recording=true;recordButton.disabled=true;recordButton.textContent="● Recording...";recordHint.textContent="Recording for 10 seconds. Keep this page open.";
  recordTimer=setTimeout(()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();clearTimeout(recordTimer)},10000);
 });
+document.querySelectorAll("[data-motion]").forEach(button=>button.addEventListener("click",()=>{
+ motion=button.dataset.motion;document.querySelectorAll("[data-motion]").forEach(item=>item.classList.toggle("active",item===button));
+ document.getElementById("motionHint").textContent=motion==="idle"?"Idle: subtle breathing and a calm stance.":motion==="walk"?"Walk: steady steps with natural arm swing.":"Run: faster strides and stronger body movement.";
+}));
+document.getElementById("turnControl").addEventListener("input",event=>document.getElementById("turnValue").textContent=event.target.value+"°");
 window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(document.hidden&&recording&&recorder&&recorder.state!=="inactive")recorder.stop()});
 try{init()}catch(e){console.error(e);loadingLabel.textContent="SCENE FAILED TO LOAD — CHECK INTERNET AND RELOAD";statusLabel.textContent="LOAD ERROR"}
