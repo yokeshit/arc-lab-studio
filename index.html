@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0416" />
+  <title>ARC LAB Studio</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar"><div class="brand-mark">ARC<span>LAB</span></div><div class="topbar-meta"><span class="status-dot"></span> MOBILE STUDIO</div></header>
+    <section class="intro"><p class="eyebrow">ANIMATION WORKSPACE / 001</p><h1>Build a world.<br><span>Control the silence.</span></h1><p class="subtext">A lightweight 3D story playground built for your phone.</p></section>
+    <section class="viewport-card">
+      <div class="viewport-heading"><span>LIVE SCENE</span><span id="sceneStatus">INITIALIZING</span></div>
+      <div id="sceneHost" class="scene-host"><div class="loading-label" id="loadingLabel">BUILDING THE WORLD...</div></div>
+      <div class="timeline-readout"><span id="timeReadout">00:00</span><span>30 FPS TARGET</span><span>CAM 01 / PUSH</span></div>
+    </section>
+    <section class="control-panel">
+      <div class="section-heading"><div><p class="eyebrow">SCENE CONTROL</p><h2>Playback</h2></div><span class="tiny-tag">PROTOTYPE 01</span></div>
+      <div class="button-row"><button id="playButton" class="primary-button">Ⅱ &nbsp; Pause scene</button><button id="resetButton" class="secondary-button">↺ &nbsp; Reset</button></div>
+      <div class="control-grid">
+        <label class="control-tile"><span>CAMERA PUSH</span><input id="pushControl" type="range" min="0" max="100" value="48" /><small id="pushValue">48%</small></label>
+        <label class="control-tile"><span>ATMOSPHERE</span><input id="fogControl" type="range" min="0" max="100" value="65" /><small id="fogValue">65%</small></label>
+      </div>
+      <button id="recordButton" class="record-button"><span class="record-dot"></span> Record 10-second scene</button>
+      <p class="hint" id="recordHint">Recording uses your browser's supported video format. Keep this tab open while recording.</p>
+    </section>
+    <footer><span>ARC LAB / STORY ENGINE</span><span>MADE FOR SMALL SCREENS</span></footer>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
