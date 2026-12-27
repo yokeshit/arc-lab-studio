@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0a0416" />
   <title>ARC LAB Studio</title>
-  <link rel="stylesheet" href="./style.css?v=9" />
+  <link rel="stylesheet" href="./style.css?v=10" />
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
   </script>
@@ -72,12 +72,22 @@
         </div>
         <div class="button-row movement-buttons"><button id="moveButton" class="primary-button">▶ Move character</button><button id="stopMoveButton" class="secondary-button">■ Stop</button></div>
         <p class="movement-status" id="movementStatus">READY · SELECT A DESTINATION</p>
+        <div class="timeline-editor">
+          <div class="movement-title"><span>CHARACTER TIMELINE</span><span id="timelineCount" class="tiny-tag">0 STEPS</span></div>
+          <p class="panel-copy">Build a sequence of destinations. Each step plays after the previous step finishes.</p>
+          <div id="timelineSteps" class="timeline-steps"><p class="timeline-empty">No movement steps yet.</p></div>
+          <div class="timeline-actions">
+            <button id="addTimelineStep" class="secondary-button">＋ Add current destination</button>
+            <button id="playTimeline" class="primary-button">▶ Play timeline</button>
+            <button id="clearTimeline" class="secondary-button">Clear steps</button>
+          </div>
+        </div>
       </div>
       <p class="hint">Choose Idle, Walk or Run beside each character. Select a character to rename, position or rotate it.</p>
       <p class="hint" id="characterManagerHint">Character 1 is ready. Add another character to build your cast.</p>
     </section>
     <footer><span>ARC LAB / STORY ENGINE</span><span>MADE FOR SMALL SCREENS</span></footer>
   </main>
-  <script type="module" src="./main.js?v=10"></script>
+  <script type="module" src="./main.js?v=11"></script>
 </body>
 </html>
