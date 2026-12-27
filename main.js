@@ -146,21 +146,24 @@ function cloneCharacter(source,name){
   const copy=original=>{if(!map.has(original.uuid))map.set(original.uuid,original.clone());return map.get(original.uuid)};
   object.material=Array.isArray(object.material)?object.material.map(copy):copy(object.material);
  });
- const item=getCharacterParts(group,map);item.id=nextCharacterId++;item.name=name;item.expression=source.expression||"happy";group.name="arcCharacter-"+item.id;scene.add(group);return item;
+ const item=getCharacterParts(group,map);item.id=nextCharacterId++;item.name=name;item.expression=source.expression||"happy";item.motion="idle";group.name="arcCharacter-"+item.id;scene.add(group);return item;
 }
 function renderCharacterManager(){
  const list=document.getElementById("characterList");if(!list)return;list.innerHTML="";
  characters.forEach(item=>{
   const row=document.createElement("div");row.className="character-row"+(item===activeCharacter?" selected":"");
   const select=document.createElement("button");select.className="character-select";select.textContent=item.name;select.addEventListener("click",()=>selectCharacter(item.id));
+  const motionSelect=document.createElement("select");motionSelect.className="character-motion";
+  [["idle","Idle"],["walk","Walk"],["run","Run"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;motionSelect.append(option)});
+  motionSelect.value=item.motion||"idle";motionSelect.addEventListener("change",()=>{item.motion=motionSelect.value});
   const remove=document.createElement("button");remove.className="character-delete";remove.textContent="×";remove.disabled=characters.length===1;remove.addEventListener("click",()=>deleteCharacter(item.id));
-  row.append(select,remove);list.append(row);
+  row.append(select,motionSelect,remove);list.append(row);
  });
  document.getElementById("characterCount").textContent=characters.length+" / 4 CHARACTERS";
 }
 function registerFirstCharacter(){
  const map=new Map();Object.values(avatarMaterials).forEach(mat=>map.set(mat.uuid,mat));
- const item=getCharacterParts(hero,map);item.id=nextCharacterId++;item.name="Character 1";item.expression="happy";characters.push(item);activeCharacter=item;renderCharacterManager();
+ const item=getCharacterParts(hero,map);item.id=nextCharacterId++;item.name="Character 1";item.expression="happy";item.motion="idle";characters.push(item);activeCharacter=item;renderCharacterManager();
 }
 function layoutCharacters(){
  const gap=1.15,start=-(characters.length-1)*gap/2;characters.forEach((item,index)=>item.group.position.x=start+index*gap);
@@ -169,6 +172,11 @@ function selectCharacter(id){
  const item=characters.find(entry=>entry.id===id);if(!item)return;
  activeCharacter=item;hero=item.group;avatarMaterials=item.materials;headPivot=item.head;armPivots=item.arms;legPivots=item.legs;faceParts=item.face;
  turnControl.value=Math.round(THREE.MathUtils.radToDeg(hero.rotation.y));
+ document.getElementById("characterNameInput").value=item.name;
+ document.getElementById("characterX").value=item.group.position.x;
+ document.getElementById("characterZ").value=item.group.position.z;
+ document.getElementById("characterXValue").textContent=Number(item.group.position.x).toFixed(1);
+ document.getElementById("characterZValue").textContent=Number(item.group.position.z).toFixed(1);
  ["skin","hair","hoodie","pants"].forEach(key=>{document.getElementById(key+"Select").value="#"+avatarMaterials[key].color.getHexString()});
  document.getElementById("expressionSelect").value=item.expression||"happy";
  renderCharacterManager();
@@ -271,19 +279,17 @@ function animate(){
  const delta=Math.min(clock.getDelta(),.05);
  if(running)elapsed+=delta;
  const t=elapsed;
- if(hero){
-  const speed=motion==="run"?10:motion==="walk"?5:1.7;
-  const amount=motion==="run"?.62:motion==="walk"?.34:.018;
-  const swing=Math.sin(t*speed)*amount;
-  hero.position.y=motion==="idle"?Math.sin(t*1.7)*.025:Math.abs(Math.sin(t*speed*2))*(motion==="run"?.09:.035);
-  hero.rotation.y=Number(turnControl.value)*Math.PI/180;
-  armPivots[0].rotation.x=swing;
-  armPivots[1].rotation.x=-swing;
-  legPivots[0].rotation.x=-swing*.8;
-  legPivots[1].rotation.x=swing*.8;
-  headPivot.rotation.y=Math.sin(t*.8)*.025;
- }
- characters.forEach((item,index)=>{if(item===activeCharacter)return;const speed=motion==="run"?10:motion==="walk"?5:1.7;const amount=motion==="run"?.62:motion==="walk"?.34:.018;const swing=Math.sin(elapsed*speed+index*.35)*amount;item.group.position.y=motion==="idle"?Math.sin(elapsed*1.7+index*.3)*.025:Math.abs(Math.sin(elapsed*speed*2+index*.3))*(motion==="run"?.09:.035);item.arms[0].rotation.x=swing;item.arms[1].rotation.x=-swing;item.legs[0].rotation.x=-swing*.8;item.legs[1].rotation.x=swing*.8;item.head.rotation.y=Math.sin(elapsed*.8+index*.2)*.025;});
+ characters.forEach((item,index)=>{
+  const currentMotion=item.motion||"idle";
+  const speed=currentMotion==="run"?10:currentMotion==="walk"?5:1.7;
+  const amount=currentMotion==="run"?.62:currentMotion==="walk"?.34:.018;
+  const swing=Math.sin(t*speed+index*.35)*amount;
+  item.group.position.y=currentMotion==="idle"?Math.sin(t*1.7+index*.3)*.025:Math.abs(Math.sin(t*speed*2+index*.3))*(currentMotion==="run"?.09:.035);
+  if(item===activeCharacter)item.group.rotation.y=Number(turnControl.value)*Math.PI/180;
+  item.arms[0].rotation.x=swing;item.arms[1].rotation.x=-swing;
+  item.legs[0].rotation.x=-swing*.8;item.legs[1].rotation.x=swing*.8;
+  item.head.rotation.y=Math.sin(t*.8+index*.2)*.025;
+ });
  timeReadout.textContent="00:"+String(Math.floor(elapsed)%60).padStart(2,"0");
  renderer.render(scene,camera);
 }
@@ -341,6 +347,9 @@ turnControl.addEventListener("input",updateControls);
 });
 document.getElementById("avatarReset").addEventListener("click",resetAvatarCustomization);
 document.getElementById("addCharacterButton").addEventListener("click",addCharacter);
+document.getElementById("characterNameInput").addEventListener("change",event=>{if(!activeCharacter)return;const name=event.target.value.trim();if(!name){event.target.value=activeCharacter.name;return}activeCharacter.name=name;renderCharacterManager()});
+document.getElementById("characterX").addEventListener("input",event=>{if(!activeCharacter)return;activeCharacter.group.position.x=Number(event.target.value);document.getElementById("characterXValue").textContent=Number(event.target.value).toFixed(1)});
+document.getElementById("characterZ").addEventListener("input",event=>{if(!activeCharacter)return;activeCharacter.group.position.z=Number(event.target.value);document.getElementById("characterZValue").textContent=Number(event.target.value).toFixed(1)});
 document.querySelectorAll("[data-motion]").forEach(button=>{
  button.addEventListener("click",()=>{
   motion=button.dataset.motion;
