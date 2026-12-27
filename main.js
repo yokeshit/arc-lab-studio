@@ -367,6 +367,8 @@ document.getElementById("characterZ").addEventListener("input",event=>{if(!activ
 function startCharacterMove(){
  if(!activeCharacter)return;
  const item=activeCharacter;
+ running=true;
+ playButton.textContent="Ⅱ  Pause scene";
  const fromX=item.group.position.x,fromZ=item.group.position.z;
  const toX=Number(moveTargetX.value),toZ=Number(moveTargetZ.value);
  const distance=Math.hypot(toX-fromX,toZ-fromZ);
