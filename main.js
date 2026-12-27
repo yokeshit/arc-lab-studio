@@ -170,6 +170,7 @@ function selectCharacter(id){
  activeCharacter=item;hero=item.group;avatarMaterials=item.materials;headPivot=item.head;armPivots=item.arms;legPivots=item.legs;faceParts=item.face;
  turnControl.value=Math.round(THREE.MathUtils.radToDeg(hero.rotation.y));
  ["skin","hair","hoodie","pants"].forEach(key=>{document.getElementById(key+"Select").value="#"+avatarMaterials[key].color.getHexString()});
+ document.getElementById("expressionSelect").value=item.expression||"happy";
  renderCharacterManager();
 }
 function addCharacter(){
@@ -180,7 +181,7 @@ function addCharacter(){
 function deleteCharacter(id){
  if(characters.length<=1)return;const index=characters.findIndex(item=>item.id===id);if(index<0)return;
  const [item]=characters.splice(index,1);scene.remove(item.group);
- item.group.traverse(object=>{if(object.isMesh){object.geometry.dispose();if(Array.isArray(object.material))object.material.forEach(mat=>mat.dispose());else object.material.dispose()}});
+ item.group.traverse(object=>{if(object.isMesh){if(Array.isArray(object.material))object.material.forEach(mat=>mat.dispose());else object.material.dispose()}});
  layoutCharacters();if(activeCharacter===item)selectCharacter(characters[Math.max(0,index-1)].id);else renderCharacterManager();
  document.getElementById("characterManagerHint").textContent=item.name+" removed.";
 }
@@ -207,6 +208,7 @@ function applyAvatarCustomization(){
  avatarMaterials.pants.color.set(pantsColor);
  Object.values(avatarMaterials).forEach(material=>{if(material){material.needsUpdate=true}});
  applyExpression(document.getElementById("expressionSelect").value);
+ if(activeCharacter)activeCharacter.expression=document.getElementById("expressionSelect").value;
 }
 function resetAvatarCustomization(){
  document.getElementById("skinSelect").value="#efbd91";
