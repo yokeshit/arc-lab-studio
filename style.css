@@ -11,7 +11,7 @@ h1{margin:0;font-size:clamp(34px,9vw,54px);line-height:.99;letter-spacing:-.055e
 .subtext{margin:13px 0 0;color:#a19bb7;font-size:13px;line-height:1.5}
 .viewport-card,.control-panel{border:1px solid var(--line);background:linear-gradient(145deg,rgba(24,17,47,.96),rgba(10,7,21,.96));border-radius:15px;overflow:hidden;box-shadow:0 18px 55px rgba(0,0,0,.22)}
 .viewport-heading{height:42px;padding:0 13px;border-bottom:1px solid var(--line)}#sceneStatus{color:#a7c8b0}
-.scene-host{height:min(64vw,390px);min-height:245px;position:relative;overflow:hidden;background:#0a0416;touch-action:pan-y}.scene-host canvas{display:block;width:100%;height:100%}
+.scene-host{height:min(64vw,390px);min-height:245px;position:relative;overflow:hidden;background:#29243f;touch-action:pan-y}.scene-host canvas{display:block;width:100%;height:100%}
 .loading-label{position:absolute;inset:0;display:grid;place-items:center;color:#a9a2df;font-size:10px;letter-spacing:.18em;pointer-events:none}
 .timeline-readout{height:35px;padding:0 13px;font-size:8px}#timeReadout{color:var(--silver);font-variant-numeric:tabular-nums}
 .control-panel{margin-top:15px;padding:17px 14px 14px}.section-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:15px}.section-heading .eyebrow{margin-bottom:5px}
