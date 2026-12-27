@@ -14,6 +14,7 @@ const fogControl=document.getElementById("fogControl");
 const turnControl=document.getElementById("turnControl");
 
 let scene,camera,renderer,hero,headPivot,armPivots=[],legPivots=[],avatarMaterials={},faceParts={};
+let characters=[],activeCharacter=null,nextCharacterId=1;
 let running=true,elapsed=0,motion="idle",recorder=null,recordTimer=null,recording=false;
 const clock=new THREE.Clock();
 
@@ -64,6 +65,7 @@ function buildHero(){
  avatarMaterials={skin,hoodie,hair,hairHi,pants,shoe};
 
  headPivot=new THREE.Group();
+ headPivot.name="headPivot";
  headPivot.position.set(0,2.02,0);
  hero.add(headPivot);
  softBox(headPivot,[.94,.92,.82],[0,.43,0],skin,.13);
@@ -91,7 +93,9 @@ function buildHero(){
  orb(headPivot,[-.215,.47,.45],[.018,.025,.012],white);
  orb(headPivot,[.185,.47,.45],[.018,.025,.012],white);
  faceParts.mouth=orb(headPivot,[0,.19,.43],[.19,.105,.035],eye);
+ faceParts.mouth.name="faceMouth";
  faceParts.teeth=softBox(headPivot,[.24,.045,.018],[0,.245,.455],white,.018);
+ faceParts.teeth.name="faceTeeth";
  faceParts.mouth.material=eye;
 
  softBox(hero,[1.08,1.08,.58],[0,1.39,0],hoodie,.11);
@@ -108,6 +112,7 @@ function buildHero(){
  legPivots=[];
  for(const side of [-1,1]){
   const arm=new THREE.Group();
+  arm.name=side===-1?"armLeft":"armRight";
   arm.position.set(side*.73,1.82,0);
   hero.add(arm);
   softBox(arm,[.42,.83,.52],[0,-.39,0],hoodie,.09);
@@ -115,6 +120,7 @@ function buildHero(){
   armPivots.push(arm);
 
   const leg=new THREE.Group();
+  leg.name=side===-1?"legLeft":"legRight";
   leg.position.set(side*.27,.86,0);
   hero.add(leg);
   softBox(leg,[.47,.88,.53],[0,-.42,0],pants,.055);
@@ -124,9 +130,60 @@ function buildHero(){
   softBox(leg,[.51,.07,.68],[0,-.86,.08],sole,.025);
   legPivots.push(leg);
  }
+ hero.name="arcCharacter";
  scene.add(hero);
 }
 
+function getCharacterParts(group,map){
+ const get=name=>group.getObjectByName(name),materials={};
+ Object.entries(avatarMaterials).forEach(([key,original])=>{materials[key]=map.get(original.uuid)});
+ return {group,materials,head:get("headPivot"),arms:[get("armLeft"),get("armRight")],legs:[get("legLeft"),get("legRight")],face:{mouth:get("faceMouth"),teeth:get("faceTeeth")}};
+}
+function cloneCharacter(source,name){
+ const group=source.group.clone(true),map=new Map();
+ group.traverse(object=>{
+  if(!object.isMesh)return;
+  const copy=original=>{if(!map.has(original.uuid))map.set(original.uuid,original.clone());return map.get(original.uuid)};
+  object.material=Array.isArray(object.material)?object.material.map(copy):copy(object.material);
+ });
+ const item=getCharacterParts(group,map);item.id=nextCharacterId++;item.name=name;group.name="arcCharacter-"+item.id;scene.add(group);return item;
+}
+function renderCharacterManager(){
+ const list=document.getElementById("characterList");if(!list)return;list.innerHTML="";
+ characters.forEach(item=>{
+  const row=document.createElement("div");row.className="character-row"+(item===activeCharacter?" selected":"");
+  const select=document.createElement("button");select.className="character-select";select.textContent=item.name;select.addEventListener("click",()=>selectCharacter(item.id));
+  const remove=document.createElement("button");remove.className="character-delete";remove.textContent="×";remove.disabled=characters.length===1;remove.addEventListener("click",()=>deleteCharacter(item.id));
+  row.append(select,remove);list.append(row);
+ });
+ document.getElementById("characterCount").textContent=characters.length+" / 4 CHARACTERS";
+}
+function registerFirstCharacter(){
+ const map=new Map();Object.values(avatarMaterials).forEach(mat=>map.set(mat.uuid,mat));
+ const item=getCharacterParts(hero,map);item.id=nextCharacterId++;item.name="Character 1";characters.push(item);activeCharacter=item;renderCharacterManager();
+}
+function layoutCharacters(){
+ const gap=1.15,start=-(characters.length-1)*gap/2;characters.forEach((item,index)=>item.group.position.x=start+index*gap);
+}
+function selectCharacter(id){
+ const item=characters.find(entry=>entry.id===id);if(!item)return;
+ activeCharacter=item;hero=item.group;avatarMaterials=item.materials;headPivot=item.head;armPivots=item.arms;legPivots=item.legs;faceParts=item.face;
+ turnControl.value=Math.round(THREE.MathUtils.radToDeg(hero.rotation.y));
+ ["skin","hair","hoodie","pants"].forEach(key=>{document.getElementById(key+"Select").value="#"+avatarMaterials[key].color.getHexString()});
+ renderCharacterManager();
+}
+function addCharacter(){
+ if(characters.length>=4){document.getElementById("characterManagerHint").textContent="Maximum 4 characters for smooth mobile performance.";return}
+ const item=cloneCharacter(activeCharacter,"Character "+(characters.length+1));characters.push(item);layoutCharacters();selectCharacter(item.id);
+ document.getElementById("characterManagerHint").textContent=item.name+" added. Customize it independently.";
+}
+function deleteCharacter(id){
+ if(characters.length<=1)return;const index=characters.findIndex(item=>item.id===id);if(index<0)return;
+ const [item]=characters.splice(index,1);scene.remove(item.group);
+ item.group.traverse(object=>{if(object.isMesh){object.geometry.dispose();if(Array.isArray(object.material))object.material.forEach(mat=>mat.dispose());else object.material.dispose()}});
+ layoutCharacters();if(activeCharacter===item)selectCharacter(characters[Math.max(0,index-1)].id);else renderCharacterManager();
+ document.getElementById("characterManagerHint").textContent=item.name+" removed.";
+}
 
 function applyExpression(value){
  if(!faceParts.mouth)return;
@@ -224,6 +281,7 @@ function animate(){
   legPivots[1].rotation.x=swing*.8;
   headPivot.rotation.y=Math.sin(t*.8)*.025;
  }
+ characters.forEach((item,index)=>{if(item===activeCharacter)return;const speed=motion==="run"?10:motion==="walk"?5:1.7;const amount=motion==="run"?.62:motion==="walk"?.34:.018;const swing=Math.sin(elapsed*speed+index*.35)*amount;item.group.position.y=motion==="idle"?Math.sin(elapsed*1.7+index*.3)*.025:Math.abs(Math.sin(elapsed*speed*2+index*.3))*(motion==="run"?.09:.035);item.arms[0].rotation.x=swing;item.arms[1].rotation.x=-swing;item.legs[0].rotation.x=-swing*.8;item.legs[1].rotation.x=swing*.8;item.head.rotation.y=Math.sin(elapsed*.8+index*.2)*.025;});
  timeReadout.textContent="00:"+String(Math.floor(elapsed)%60).padStart(2,"0");
  renderer.render(scene,camera);
 }
@@ -241,6 +299,7 @@ function init(){
   host.insertBefore(renderer.domElement,loadingLabel);
   addWorld();
   buildHero();
+  registerFirstCharacter();
   applyAvatarCustomization();
   resize();
   updateControls();
@@ -279,6 +338,7 @@ turnControl.addEventListener("input",updateControls);
  control.addEventListener("change",applyAvatarCustomization);
 });
 document.getElementById("avatarReset").addEventListener("click",resetAvatarCustomization);
+document.getElementById("addCharacterButton").addEventListener("click",addCharacter);
 document.querySelectorAll("[data-motion]").forEach(button=>{
  button.addEventListener("click",()=>{
   motion=button.dataset.motion;
