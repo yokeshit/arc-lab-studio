@@ -6,15 +6,34 @@ let scene,camera,renderer,hero,headPivot,armPivots=[],legPivots=[],running=true,
 function mat(color,roughness=.85,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 function box(parent,size,pos,m){const o=new THREE.Mesh(new THREE.BoxGeometry(...size),m);o.position.set(...pos);o.castShadow=true;parent.add(o);return o}
 function buildHero(){
- hero=new THREE.Group();const dark=mat("#29263d"),coat=mat("#514a6d"),skin=mat("#d7b9a2"),silver=mat("#e1e7f7",.38,.2);
- box(hero,[.72,.92,.42],[0,1.18,0],coat);
- headPivot=new THREE.Group();headPivot.position.set(0,1.68,0);hero.add(headPivot);
- box(headPivot,[.5,.52,.46],[0,.25,0],skin);box(headPivot,[.55,.17,.5],[0,.54,0],dark);
- box(headPivot,[.17,.12,.06],[-.12,.30,.24],silver);box(headPivot,[.17,.12,.06],[.12,.30,.24],silver);
+ hero=new THREE.Group();
+ const skin=mat("#e2b995"),shirt=mat("#3975b8"),pants=mat("#34415f"),shoe=mat("#202438"),hair=mat("#30251f"),eye=mat("#171522"),badge=mat("#f1c66c",.5,.1);
+ // Classic block-avatar torso
+ box(hero,[.98,1.08,.52],[0,1.35,0],shirt);
+ // Small chest emblem
+ box(hero,[.19,.19,.035],[0,1.48,.278],badge);
+ // Oversized square head with a simple friendly face
+ headPivot=new THREE.Group();headPivot.position.set(0,1.91,0);hero.add(headPivot);
+ box(headPivot,[.86,.86,.82],[0,.43,0],skin);
+ // Blocky hair cap and side locks
+ box(headPivot,[.9,.2,.86],[0,.88,-.015],hair);
+ box(headPivot,[.18,.25,.84],[-.36,.72,0],hair);
+ box(headPivot,[.18,.25,.84],[.36,.72,0],hair);
+ // Eyes and simple smile on the front (+Z)
+ box(headPivot,[.085,.105,.035],[-.19,.49,.424],eye);
+ box(headPivot,[.085,.105,.035],[.19,.49,.424],eye);
+ box(headPivot,[.22,.035,.025],[0,.27,.43],eye);
+ // Separate block arms and hands, pivoted at the shoulders
  armPivots=[];legPivots=[];
  for(const side of [-1,1]){
-   const arm=new THREE.Group();arm.position.set(side*.43,1.55,0);hero.add(arm);box(arm,[.2,.78,.22],[0,-.38,0],coat);armPivots.push(arm);
-   const leg=new THREE.Group();leg.position.set(side*.2,.78,0);hero.add(leg);box(leg,[.25,.78,.28],[0,-.39,0],dark);legPivots.push(leg);
+   const arm=new THREE.Group();arm.position.set(side*.7,1.78,0);hero.add(arm);
+   box(arm,[.4,.78,.46],[0,-.39,0],shirt);
+   box(arm,[.4,.22,.46],[0,-.89,0],skin);
+   armPivots.push(arm);
+   const leg=new THREE.Group();leg.position.set(side*.25,.82,0);hero.add(leg);
+   box(leg,[.43,.78,.48],[0,-.39,0],pants);
+   box(leg,[.46,.2,.55],[0,-.87,.035],shoe);
+   legPivots.push(leg);
  }
  scene.add(hero);
 }
