@@ -66,7 +66,7 @@ function animate(){
  timeReadout.textContent="00:"+String(Math.floor(elapsed)%60).padStart(2,"0");
 }
 playButton.addEventListener("click",()=>{running=!running;playButton.textContent=running?"Ⅱ   Pause scene":"▶   Play scene";statusLabel.textContent=running?"WORLD ONLINE":"SCENE PAUSED"});
-resetButton.addEventListener("click",()=>{elapsed=0;pushControl.value="48";fogControl.value="40";document.getElementById("pushValue").textContent="48%";document.getElementById("fogValue").textContent="65%"});
+resetButton.addEventListener("click",()=>{elapsed=0;pushControl.value="48";fogControl.value="40";document.getElementById("pushValue").textContent="48%";document.getElementById("fogValue").textContent="40%"});
 pushControl.addEventListener("input",()=>document.getElementById("pushValue").textContent=pushControl.value+"%");
 fogControl.addEventListener("input",()=>document.getElementById("fogValue").textContent=fogControl.value+"%");
 recordButton.addEventListener("click",()=>{
