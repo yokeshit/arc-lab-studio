@@ -40,6 +40,18 @@
       <label class="control-tile turn-tile"><span>CHARACTER TURN</span><input id="turnControl" type="range" min="-180" max="180" value="0" /><small id="turnValue">0°</small></label>
       <p class="hint" id="motionHint">Idle: subtle breathing and a calm stance.</p>
     </section>
+    <section class="control-panel customization-panel">
+      <div class="section-heading"><div><p class="eyebrow">AVATAR DESIGN / 003</p><h2>Customize character</h2></div><span class="tiny-tag">LIVE EDIT</span></div>
+      <p class="panel-copy">Changes apply instantly to the character in the scene.</p>
+      <div class="custom-grid">
+        <label class="custom-field"><span>SKIN TONE</span><select id="skinSelect"><option value="#efbd91">Warm tan</option><option value="#f4d0ad">Light</option><option value="#b97850">Brown</option><option value="#75452f">Deep brown</option><option value="#d99a72">Peach</option></select></label>
+        <label class="custom-field"><span>HAIR COLOUR</span><select id="hairSelect"><option value="#211a1a">Black</option><option value="#5b3522">Dark brown</option><option value="#a76b32">Brown</option><option value="#d6b65f">Blonde</option><option value="#777b8b">Silver</option><option value="#513b82">Violet</option></select></label>
+        <label class="custom-field"><span>HOODIE</span><select id="hoodieSelect"><option value="#171820">Black</option><option value="#315b91">Blue</option><option value="#7b343e">Burgundy</option><option value="#47785e">Forest green</option><option value="#e1e1e8">White</option><option value="#704b91">Purple</option></select></label>
+        <label class="custom-field"><span>TROUSERS</span><select id="pantsSelect"><option value="#242631">Charcoal</option><option value="#344c70">Denim blue</option><option value="#171719">Black</option><option value="#75644f">Brown</option><option value="#d1d0d5">Light grey</option></select></label>
+        <label class="custom-field custom-field-wide"><span>FACIAL EXPRESSION</span><select id="expressionSelect"><option value="happy">Happy</option><option value="neutral">Neutral</option><option value="surprised">Surprised</option><option value="angry">Angry</option></select></label>
+      </div>
+      <button id="avatarReset" class="secondary-button avatar-reset">Reset character appearance</button>
+    </section>
     <footer><span>ARC LAB / STORY ENGINE</span><span>MADE FOR SMALL SCREENS</span></footer>
   </main>
   <script type="module" src="./main.js"></script>
